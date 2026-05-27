@@ -1,0 +1,1406 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DBAESSE · Intelligence System</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --cream: #FAF8F5;
+  --cream-dark: #F2EFE9;
+  --stone: #E8E4DC;
+  --stone-mid: #C8C4BC;
+  --ink: #1A1714;
+  --ink-mid: #4A4640;
+  --ink-light: #8A8680;
+  --accent: #2C2420;
+  --gold: #B8976A;
+  --gold-light: #E8D5B0;
+  --success: #3A6B3A;
+  --success-bg: #EAF2EA;
+  --warning: #7A5C1A;
+  --warning-bg: #FBF3E0;
+  --info: #1A3A6B;
+  --info-bg: #E8EFF8;
+  --danger: #6B1A1A;
+  --danger-bg: #F8E8E8;
+  --sidebar-w: 220px;
+  --header-h: 60px;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: var(--cream);
+  color: var(--ink);
+  min-height: 100vh;
+  font-size: 14px;
+}
+
+/* LOGIN */
+#loginScreen {
+  position: fixed; inset: 0;
+  background: var(--cream);
+  display: flex; align-items: center; justify-content: center;
+  z-index: 1000;
+  animation: fadeIn 0.4s ease;
+}
+
+.login-box {
+  width: 380px;
+  padding: 3rem 2.5rem;
+  background: #fff;
+  border: 1px solid var(--stone);
+  border-radius: 2px;
+  text-align: center;
+}
+
+.login-brand {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 28px;
+  font-weight: 300;
+  letter-spacing: 0.25em;
+  color: var(--ink);
+  margin-bottom: 4px;
+}
+
+.login-tagline {
+  font-size: 10px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--ink-light);
+  margin-bottom: 2.5rem;
+}
+
+.login-box input {
+  width: 100%;
+  padding: 12px 14px;
+  border: 1px solid var(--stone);
+  border-radius: 2px;
+  background: var(--cream);
+  font-family: 'DM Sans', sans-serif;
+  font-size: 13px;
+  color: var(--ink);
+  margin-bottom: 10px;
+  outline: none;
+  transition: border-color 0.15s;
+}
+
+.login-box input:focus { border-color: var(--ink-mid); }
+
+.login-btn {
+  width: 100%;
+  padding: 13px;
+  background: var(--ink);
+  color: var(--cream);
+  border: none;
+  border-radius: 2px;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 12px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  cursor: pointer;
+  margin-top: 6px;
+  transition: opacity 0.15s;
+}
+.login-btn:hover { opacity: 0.85; }
+
+.login-error {
+  font-size: 11px;
+  color: var(--danger);
+  margin-top: 8px;
+  min-height: 16px;
+}
+
+.login-hint {
+  font-size: 10px;
+  color: var(--ink-light);
+  margin-top: 1.5rem;
+  line-height: 1.6;
+}
+
+/* APP SHELL */
+#appShell { display: none; min-height: 100vh; }
+
+/* SIDEBAR */
+.sidebar {
+  position: fixed;
+  left: 0; top: 0; bottom: 0;
+  width: var(--sidebar-w);
+  background: #fff;
+  border-right: 1px solid var(--stone);
+  display: flex;
+  flex-direction: column;
+  z-index: 100;
+}
+
+.sidebar-brand {
+  padding: 1.5rem 1.5rem 1.25rem;
+  border-bottom: 1px solid var(--stone);
+}
+
+.sidebar-brand-name {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 20px;
+  font-weight: 300;
+  letter-spacing: 0.2em;
+  color: var(--ink);
+}
+
+.sidebar-brand-sub {
+  font-size: 9px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--ink-light);
+  margin-top: 2px;
+}
+
+.sidebar-section {
+  padding: 1.25rem 1rem 0.5rem;
+  font-size: 9px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--ink-light);
+}
+
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 1rem;
+  margin: 1px 8px;
+  border-radius: 2px;
+  cursor: pointer;
+  font-size: 13px;
+  color: var(--ink-mid);
+  transition: all 0.1s;
+  border: none;
+  background: none;
+  width: calc(100% - 16px);
+  text-align: left;
+  font-family: 'DM Sans', sans-serif;
+}
+
+.nav-item:hover { background: var(--cream); color: var(--ink); }
+.nav-item.active { background: var(--ink); color: var(--cream); }
+.nav-item.active svg { stroke: var(--cream); }
+
+.nav-item svg { width: 15px; height: 15px; stroke: currentColor; fill: none; stroke-width: 1.5; flex-shrink: 0; }
+
+.nav-badge {
+  margin-left: auto;
+  font-size: 9px;
+  padding: 1px 6px;
+  border-radius: 10px;
+  background: var(--gold-light);
+  color: var(--warning);
+}
+
+.nav-badge-new {
+  background: var(--info-bg);
+  color: var(--info);
+}
+
+.sidebar-bottom {
+  margin-top: auto;
+  padding: 1rem;
+  border-top: 1px solid var(--stone);
+}
+
+.user-pill {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: 2px;
+  background: var(--cream);
+}
+
+.user-avatar {
+  width: 28px; height: 28px;
+  border-radius: 50%;
+  background: var(--ink);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 10px;
+  color: var(--cream);
+  font-weight: 500;
+  flex-shrink: 0;
+}
+
+.user-name { font-size: 12px; color: var(--ink); font-weight: 500; }
+.user-role { font-size: 10px; color: var(--ink-light); }
+
+.logout-btn {
+  margin-top: 8px;
+  width: 100%;
+  padding: 8px;
+  border: 1px solid var(--stone);
+  border-radius: 2px;
+  background: none;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 11px;
+  color: var(--ink-light);
+  cursor: pointer;
+  letter-spacing: 0.08em;
+  transition: all 0.1s;
+}
+.logout-btn:hover { background: var(--cream-dark); color: var(--ink); }
+
+/* MAIN */
+.main {
+  margin-left: var(--sidebar-w);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.topbar {
+  height: var(--header-h);
+  background: #fff;
+  border-bottom: 1px solid var(--stone);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 2rem;
+  position: sticky;
+  top: 0;
+  z-index: 50;
+}
+
+.topbar-title {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 18px;
+  font-weight: 300;
+  letter-spacing: 0.08em;
+  color: var(--ink);
+}
+
+.topbar-right {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.live-pill {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--success);
+  background: var(--success-bg);
+  padding: 4px 10px;
+  border-radius: 20px;
+}
+
+.live-dot {
+  width: 6px; height: 6px;
+  border-radius: 50%;
+  background: var(--success);
+  animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.4; }
+}
+
+.topbar-date {
+  font-size: 11px;
+  color: var(--ink-light);
+}
+
+/* PAGES */
+.page { display: none; padding: 2rem; animation: fadeIn 0.25s ease; }
+.page.active { display: block; }
+
+@keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+/* DASHBOARD */
+.dash-welcome {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 32px;
+  font-weight: 300;
+  color: var(--ink);
+  margin-bottom: 4px;
+}
+.dash-welcome em { font-style: italic; color: var(--ink-mid); }
+.dash-sub { font-size: 13px; color: var(--ink-light); margin-bottom: 2rem; }
+
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+  margin-bottom: 2rem;
+}
+
+.kpi-card {
+  background: #fff;
+  border: 1px solid var(--stone);
+  border-radius: 2px;
+  padding: 1.25rem;
+}
+
+.kpi-label { font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink-light); margin-bottom: 8px; }
+.kpi-value { font-size: 26px; font-weight: 300; color: var(--ink); font-family: 'Cormorant Garamond', serif; }
+.kpi-sub { font-size: 11px; color: var(--ink-light); margin-top: 4px; }
+.kpi-up { color: var(--success); }
+.kpi-down { color: var(--danger); }
+
+.dash-grid { display: grid; grid-template-columns: 1.6fr 1fr; gap: 16px; }
+
+.dash-card {
+  background: #fff;
+  border: 1px solid var(--stone);
+  border-radius: 2px;
+  padding: 1.5rem;
+}
+
+.dash-card-title {
+  font-size: 10px;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--ink-light);
+  margin-bottom: 1.25rem;
+}
+
+.action-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--stone);
+}
+.action-item:last-child { border-bottom: none; }
+.action-name { font-size: 13px; color: var(--ink); }
+.action-meta { font-size: 11px; color: var(--ink-light); margin-top: 2px; }
+.action-btn {
+  font-size: 11px;
+  padding: 5px 12px;
+  border: 1px solid var(--stone);
+  border-radius: 2px;
+  background: none;
+  color: var(--ink-mid);
+  cursor: pointer;
+  font-family: 'DM Sans', sans-serif;
+  white-space: nowrap;
+  transition: all 0.1s;
+}
+.action-btn:hover { background: var(--ink); color: var(--cream); border-color: var(--ink); }
+
+.phase-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--stone);
+}
+.phase-item:last-child { border-bottom: none; }
+.phase-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+.phase-done { background: var(--success); }
+.phase-active { background: var(--gold); }
+.phase-todo { background: var(--stone-mid); }
+.phase-name { font-size: 12px; color: var(--ink); }
+.phase-status { font-size: 10px; color: var(--ink-light); }
+
+/* MARKET RESEARCHER */
+.section-header {
+  margin-bottom: 1.5rem;
+}
+.section-title {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 26px;
+  font-weight: 300;
+  color: var(--ink);
+  margin-bottom: 4px;
+}
+.section-desc { font-size: 12px; color: var(--ink-light); }
+
+.search-panel {
+  background: #fff;
+  border: 1px solid var(--stone);
+  border-radius: 2px;
+  padding: 1.5rem;
+  margin-bottom: 1.5rem;
+}
+
+.search-grid { display: grid; grid-template-columns: 1fr 1fr auto; gap: 12px; align-items: end; }
+
+.field-group { display: flex; flex-direction: column; gap: 5px; }
+.field-label { font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink-light); }
+
+select, input[type="text"] {
+  padding: 10px 12px;
+  border: 1px solid var(--stone);
+  border-radius: 2px;
+  background: var(--cream);
+  font-family: 'DM Sans', sans-serif;
+  font-size: 13px;
+  color: var(--ink);
+  outline: none;
+  transition: border-color 0.15s;
+  appearance: none;
+  -webkit-appearance: none;
+}
+select:focus, input:focus { border-color: var(--ink-mid); }
+
+.btn-search {
+  padding: 10px 24px;
+  background: var(--ink);
+  color: var(--cream);
+  border: none;
+  border-radius: 2px;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 12px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: opacity 0.15s;
+  height: 42px;
+}
+.btn-search:hover { opacity: 0.85; }
+.btn-search:disabled { opacity: 0.4; cursor: not-allowed; }
+
+.results-panel {
+  background: #fff;
+  border: 1px solid var(--stone);
+  border-radius: 2px;
+  min-height: 300px;
+}
+
+.results-topbar {
+  padding: 1rem 1.5rem;
+  border-bottom: 1px solid var(--stone);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.results-label { font-size: 10px; letter-spacing: 0.15em; text-transform: uppercase; color: var(--ink-light); }
+.results-timestamp { font-size: 11px; color: var(--ink-light); }
+
+.results-body { padding: 1.5rem; }
+
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 250px;
+  gap: 10px;
+  color: var(--ink-light);
+}
+
+.empty-icon {
+  font-size: 32px;
+  font-family: 'Cormorant Garamond', serif;
+  font-style: italic;
+  color: var(--stone-mid);
+}
+
+.empty-text { font-size: 13px; text-align: center; line-height: 1.6; }
+
+.loading-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 250px;
+  gap: 16px;
+}
+
+.spinner {
+  width: 28px; height: 28px;
+  border: 1.5px solid var(--stone);
+  border-top-color: var(--ink);
+  border-radius: 50%;
+  animation: spin 0.9s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.loading-msg { font-size: 13px; color: var(--ink-light); font-style: italic; }
+
+.summary-block {
+  background: var(--cream);
+  border-left: 3px solid var(--gold);
+  border-radius: 0;
+  padding: 1rem 1.25rem;
+  margin-bottom: 1.5rem;
+  font-size: 13px;
+  color: var(--ink-mid);
+  line-height: 1.7;
+}
+
+.results-section-label {
+  font-size: 10px;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--ink-light);
+  margin-bottom: 10px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--stone);
+}
+
+.trend-row {
+  display: flex;
+  gap: 12px;
+  padding: 1rem 0;
+  border-bottom: 1px solid var(--stone);
+}
+.trend-row:last-child { border-bottom: none; }
+
+.trend-signal-col { display: flex; flex-direction: column; align-items: center; gap: 4px; min-width: 60px; }
+
+.signal-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+.sig-alto { background: var(--success); }
+.sig-medio { background: var(--gold); }
+.sig-monitorar { background: var(--stone-mid); }
+
+.signal-label { font-size: 9px; text-align: center; color: var(--ink-light); letter-spacing: 0.05em; }
+
+.trend-content { flex: 1; }
+.trend-name { font-size: 14px; font-weight: 500; color: var(--ink); margin-bottom: 4px; }
+.trend-desc { font-size: 12px; color: var(--ink-mid); line-height: 1.6; margin-bottom: 6px; }
+.trend-tags { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 8px; }
+
+.tag {
+  font-size: 10px;
+  padding: 2px 8px;
+  border-radius: 20px;
+  border: 1px solid var(--stone);
+  color: var(--ink-light);
+}
+
+.trend-insight {
+  font-size: 11px;
+  color: var(--info);
+  background: var(--info-bg);
+  padding: 6px 10px;
+  border-radius: 2px;
+  line-height: 1.5;
+  margin-bottom: 8px;
+}
+
+.trend-cta {
+  font-size: 11px;
+  color: var(--ink-mid);
+  background: none;
+  border: 1px solid var(--stone);
+  border-radius: 2px;
+  padding: 5px 12px;
+  cursor: pointer;
+  font-family: 'DM Sans', sans-serif;
+  transition: all 0.1s;
+}
+.trend-cta:hover { background: var(--ink); color: var(--cream); border-color: var(--ink); }
+
+.opportunity-block {
+  background: var(--cream);
+  border: 1px solid var(--stone);
+  border-radius: 2px;
+  padding: 1.25rem;
+  margin-top: 1.5rem;
+}
+
+.opp-title { font-family: 'Cormorant Garamond', serif; font-size: 16px; font-weight: 400; color: var(--ink); margin-bottom: 8px; }
+.opp-text { font-size: 12px; color: var(--ink-mid); line-height: 1.7; margin-bottom: 10px; }
+.opp-meta { font-size: 11px; color: var(--ink-light); margin-bottom: 6px; }
+.opp-meta strong { color: var(--ink-mid); }
+
+.btn-briefing {
+  padding: 10px 20px;
+  background: var(--ink);
+  color: var(--cream);
+  border: none;
+  border-radius: 2px;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  cursor: pointer;
+  margin-top: 8px;
+  transition: opacity 0.15s;
+}
+.btn-briefing:hover { opacity: 0.85; }
+
+/* COMING SOON */
+.coming-soon {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 60vh;
+  text-align: center;
+}
+
+.cs-number {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 80px;
+  font-weight: 300;
+  color: var(--stone);
+  line-height: 1;
+  margin-bottom: 1rem;
+}
+
+.cs-title {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 24px;
+  font-weight: 300;
+  color: var(--ink);
+  margin-bottom: 8px;
+}
+
+.cs-desc { font-size: 13px; color: var(--ink-light); max-width: 340px; line-height: 1.7; margin-bottom: 2rem; }
+
+.cs-tag {
+  font-size: 10px;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--ink-light);
+  padding: 6px 16px;
+  border: 1px solid var(--stone);
+  border-radius: 20px;
+}
+
+/* BRIEFING PAGE */
+.briefing-form {
+  background: #fff;
+  border: 1px solid var(--stone);
+  border-radius: 2px;
+  padding: 1.5rem;
+  margin-bottom: 1.5rem;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.briefing-field { display: flex; flex-direction: column; gap: 5px; }
+.briefing-field.full { grid-column: 1 / -1; }
+
+textarea {
+  padding: 10px 12px;
+  border: 1px solid var(--stone);
+  border-radius: 2px;
+  background: var(--cream);
+  font-family: 'DM Sans', sans-serif;
+  font-size: 13px;
+  color: var(--ink);
+  outline: none;
+  resize: vertical;
+  min-height: 80px;
+  transition: border-color 0.15s;
+}
+textarea:focus { border-color: var(--ink-mid); }
+
+.briefing-result {
+  background: #fff;
+  border: 1px solid var(--stone);
+  border-radius: 2px;
+  min-height: 200px;
+}
+
+.briefing-section {
+  padding: 1rem 1.5rem;
+  border-bottom: 1px solid var(--stone);
+}
+.briefing-section:last-child { border-bottom: none; }
+.briefing-section-title {
+  font-size: 10px;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--ink-light);
+  margin-bottom: 8px;
+}
+.briefing-section-content { font-size: 13px; color: var(--ink-mid); line-height: 1.7; }
+
+/* ERROR */
+.error-block {
+  background: var(--danger-bg);
+  border: 1px solid #e8c0c0;
+  border-radius: 2px;
+  padding: 1rem 1.25rem;
+  font-size: 12px;
+  color: var(--danger);
+  text-align: center;
+}
+
+/* Scrollbar */
+::-webkit-scrollbar { width: 4px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--stone); border-radius: 2px; }
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="loginScreen">
+  <div class="login-box">
+    <div class="login-brand">DBAESSE</div>
+    <div class="login-tagline">Intelligence System</div>
+    <input type="text" id="loginUser" placeholder="Usuário" autocomplete="off">
+    <input type="password" id="loginPass" placeholder="Senha">
+    <button class="login-btn" onclick="doLogin()">Entrar</button>
+    <div class="login-error" id="loginError"></div>
+    <div class="login-hint">Acesso restrito à equipe DBAESSE.<br>Usuário: <strong>dbaesse</strong> · Senha: <strong>nova2024</strong></div>
+  </div>
+</div>
+
+<!-- APP -->
+<div id="appShell">
+
+  <!-- SIDEBAR -->
+  <nav class="sidebar">
+    <div class="sidebar-brand">
+      <div class="sidebar-brand-name">DBAESSE</div>
+      <div class="sidebar-brand-sub">Intelligence System</div>
+    </div>
+
+    <div class="sidebar-section">Principal</div>
+    <button class="nav-item active" onclick="goTo('dashboard', this)">
+      <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+      Dashboard
+    </button>
+
+    <div class="sidebar-section">Inteligência</div>
+    <button class="nav-item" onclick="goTo('market', this)">
+      <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/><path d="M11 8v6M8 11h6"/></svg>
+      Market Researcher
+      <span class="nav-badge nav-badge-new">Live</span>
+    </button>
+    <button class="nav-item" onclick="goTo('briefing', this)">
+      <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+      Briefing de Lançamento
+    </button>
+
+    <div class="sidebar-section">Performance</div>
+    <button class="nav-item" onclick="goTo('earnings', this)">
+      <svg viewBox="0 0 24 24"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+      Earnings Reviewer
+      <span class="nav-badge">Fase 2</span>
+    </button>
+    <button class="nav-item" onclick="goTo('model', this)">
+      <svg viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+      Model Builder
+      <span class="nav-badge">Fase 2</span>
+    </button>
+
+    <div class="sidebar-section">Estratégia</div>
+    <button class="nav-item" onclick="goTo('john', this)">
+      <svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2zm0 5a3 3 0 1 1-3 3 3 3 0 0 1 3-3zm0 13a8 8 0 0 1-6.93-4c.18-2 3.16-3 6.93-3s6.75 1 6.93 3A8 8 0 0 1 12 20z"/></svg>
+      Agente JOHN
+      <span class="nav-badge">Fase 3</span>
+    </button>
+
+    <div class="sidebar-bottom">
+      <div class="user-pill">
+        <div class="user-avatar" id="userAvatar">DB</div>
+        <div>
+          <div class="user-name" id="userName">DBAESSE</div>
+          <div class="user-role">Nova Serrana, MG</div>
+        </div>
+      </div>
+      <button class="logout-btn" onclick="doLogout()">Sair do sistema</button>
+    </div>
+  </nav>
+
+  <!-- MAIN -->
+  <div class="main">
+    <div class="topbar">
+      <div class="topbar-title" id="topbarTitle">Dashboard</div>
+      <div class="topbar-right">
+        <div class="live-pill"><span class="live-dot"></span>IA ativa</div>
+        <div class="topbar-date" id="topbarDate"></div>
+      </div>
+    </div>
+
+    <div style="flex:1; overflow-y:auto;">
+
+      <!-- DASHBOARD -->
+      <div class="page active" id="page-dashboard">
+        <div class="dash-welcome">Bom dia, <em>DBAESSE.</em></div>
+        <div class="dash-sub">Seu sistema de inteligência está ativo e pronto para operar.</div>
+
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <div class="kpi-label">Módulos ativos</div>
+            <div class="kpi-value">2</div>
+            <div class="kpi-sub">de 5 no total</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Fase atual</div>
+            <div class="kpi-value" style="font-size:20px">Fase 1</div>
+            <div class="kpi-sub">Inteligência de mercado</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Pesquisas realizadas</div>
+            <div class="kpi-value" id="searchCount">0</div>
+            <div class="kpi-sub">nesta sessão</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Status do sistema</div>
+            <div class="kpi-value" style="font-size:16px; padding-top:4px; color: var(--success)">Online</div>
+            <div class="kpi-sub">IA + web em tempo real</div>
+          </div>
+        </div>
+
+        <div class="dash-grid">
+          <div class="dash-card">
+            <div class="dash-card-title">Ações recomendadas</div>
+            <div class="action-item">
+              <div>
+                <div class="action-name">Pesquisar tendências de sandálias</div>
+                <div class="action-meta">Market Researcher · categoria prioritária</div>
+              </div>
+              <button class="action-btn" onclick="goTo('market', document.querySelector('[onclick*=market]'))">Pesquisar</button>
+            </div>
+            <div class="action-item">
+              <div>
+                <div class="action-name">Gerar briefing de lançamento</div>
+                <div class="action-meta">Briefing · da tendência ao produto</div>
+              </div>
+              <button class="action-btn" onclick="goTo('briefing', document.querySelector('[onclick*=briefing]'))">Abrir</button>
+            </div>
+            <div class="action-item">
+              <div>
+                <div class="action-name">Análise de margem por canal</div>
+                <div class="action-meta">Earnings Reviewer · disponível na Fase 2</div>
+              </div>
+              <button class="action-btn" onclick="goTo('earnings', document.querySelector('[onclick*=earnings]'))">Ver</button>
+            </div>
+          </div>
+
+          <div class="dash-card">
+            <div class="dash-card-title">Progresso do sistema</div>
+            <div class="phase-item">
+              <div class="phase-dot phase-done"></div>
+              <div>
+                <div class="phase-name">Market Researcher</div>
+                <div class="phase-status">Ativo e funcionando</div>
+              </div>
+            </div>
+            <div class="phase-item">
+              <div class="phase-dot phase-active"></div>
+              <div>
+                <div class="phase-name">Briefing de Lançamento</div>
+                <div class="phase-status">Em construção</div>
+              </div>
+            </div>
+            <div class="phase-item">
+              <div class="phase-dot phase-todo"></div>
+              <div>
+                <div class="phase-name">Earnings Reviewer</div>
+                <div class="phase-status">Fase 2</div>
+              </div>
+            </div>
+            <div class="phase-item">
+              <div class="phase-dot phase-todo"></div>
+              <div>
+                <div class="phase-name">Model Builder</div>
+                <div class="phase-status">Fase 2</div>
+              </div>
+            </div>
+            <div class="phase-item">
+              <div class="phase-dot phase-todo"></div>
+              <div>
+                <div class="phase-name">Agente JOHN</div>
+                <div class="phase-status">Fase 3</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- MARKET RESEARCHER -->
+      <div class="page" id="page-market">
+        <div class="section-header">
+          <div class="section-title">Market Researcher</div>
+          <div class="section-desc">Tendências globais em tempo real, filtradas para o perfil DBAESSE</div>
+        </div>
+
+        <div class="search-panel">
+          <div class="search-grid">
+            <div class="field-group">
+              <span class="field-label">Categoria de produto</span>
+              <select id="mr-categoria">
+                <option value="sandálias femininas tendência premium 2025 2026">Sandálias</option>
+                <option value="rasteiras femininas tendência premium 2025 2026">Rasteiras</option>
+                <option value="papete feminina moda tendência 2025 2026">Papetes</option>
+                <option value="mocassim feminino tendência premium 2025 2026">Mocassim</option>
+                <option value="fisherman sandal women trend premium 2025 2026">Fisherman sandal</option>
+                <option value="plataforma casual feminina tendência 2026">Plataforma casual</option>
+                <option value="calçado feminino premium lançamento tendência 2026">Geral — calçado feminino</option>
+              </select>
+            </div>
+            <div class="field-group">
+              <span class="field-label">Foco da pesquisa</span>
+              <select id="mr-foco">
+                <option value="tendências globais marcas internacionais referências">Tendências globais</option>
+                <option value="tendências Brasil Arezzo Schutz mercado nacional">Mercado Brasil</option>
+                <option value="novos lançamentos marcas premium moda feminina">Novos lançamentos</option>
+                <option value="cores materiais acabamentos tendência moda calçados">Cores e materiais</option>
+                <option value="precificação posicionamento premium acessível concorrência">Precificação de mercado</option>
+              </select>
+            </div>
+            <button class="btn-search" id="mr-btn" onclick="runMarketSearch()">Pesquisar</button>
+          </div>
+        </div>
+
+        <div class="results-panel">
+          <div class="results-topbar">
+            <span class="results-label">Resultados</span>
+            <span class="results-timestamp" id="mr-timestamp"></span>
+          </div>
+          <div class="results-body" id="mr-results">
+            <div class="empty-state">
+              <div class="empty-icon">—</div>
+              <div class="empty-text">Selecione categoria e foco,<br>depois clique em Pesquisar.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- BRIEFING -->
+      <div class="page" id="page-briefing">
+        <div class="section-header">
+          <div class="section-title">Briefing de Lançamento</div>
+          <div class="section-desc">Da tendência ao produto completo — posicionamento, preço, canal e copy</div>
+        </div>
+
+        <div class="briefing-form">
+          <div class="briefing-field">
+            <span class="field-label">Categoria do produto</span>
+            <select id="br-categoria">
+              <option>Sandália</option>
+              <option>Rasteira</option>
+              <option>Papete</option>
+              <option>Mocassim</option>
+              <option>Fisherman sandal</option>
+              <option>Plataforma</option>
+            </select>
+          </div>
+          <div class="briefing-field">
+            <span class="field-label">Linha da marca</span>
+            <select id="br-linha">
+              <option>DBAESSE (principal)</option>
+              <option>CLUFF (EVA)</option>
+              <option>FERALCCI (varejo)</option>
+            </select>
+          </div>
+          <div class="briefing-field">
+            <span class="field-label">Faixa de preço alvo</span>
+            <select id="br-preco">
+              <option>Até R$ 80</option>
+              <option>R$ 80 a R$ 150</option>
+              <option>R$ 150 a R$ 250</option>
+              <option>Acima de R$ 250</option>
+            </select>
+          </div>
+          <div class="briefing-field">
+            <span class="field-label">Canal principal</span>
+            <select id="br-canal">
+              <option>Instagram direto</option>
+              <option>Shopee</option>
+              <option>Mercado Livre</option>
+              <option>Revendedoras</option>
+              <option>Todos os canais</option>
+            </select>
+          </div>
+          <div class="briefing-field full">
+            <span class="field-label">Referência ou inspiração (opcional)</span>
+            <textarea id="br-referencia" placeholder="Ex: Vi uma sandália com tiras trançadas na Mango, acabamento natural, sola mais grossa. Quero algo nessa linha para a DBAESSE."></textarea>
+          </div>
+          <div class="briefing-field full" style="display:flex;justify-content:flex-end;">
+            <button class="btn-search" id="br-btn" onclick="runBriefing()">Gerar Briefing Completo</button>
+          </div>
+        </div>
+
+        <div class="briefing-result" id="br-result">
+          <div style="display:flex;align-items:center;justify-content:center;min-height:180px;">
+            <div class="empty-state">
+              <div class="empty-icon">—</div>
+              <div class="empty-text">Preencha os campos e gere o briefing.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- EARNINGS -->
+      <div class="page" id="page-earnings">
+        <div class="coming-soon">
+          <div class="cs-number">02</div>
+          <div class="cs-title">Earnings Reviewer</div>
+          <div class="cs-desc">Análise de margem real por produto, canal e coleção. Suba sua planilha e receba inteligência financeira completa da operação DBAESSE.</div>
+          <span class="cs-tag">Disponível na Fase 2</span>
+        </div>
+      </div>
+
+      <!-- MODEL -->
+      <div class="page" id="page-model">
+        <div class="coming-soon">
+          <div class="cs-number">03</div>
+          <div class="cs-title">Model Builder</div>
+          <div class="cs-desc">Simulações de preço, projeções de crescimento e cenários de decisão. Pare de decidir por feeling — projete com dados.</div>
+          <span class="cs-tag">Disponível na Fase 2</span>
+        </div>
+      </div>
+
+      <!-- JOHN -->
+      <div class="page" id="page-john">
+        <div class="coming-soon">
+          <div class="cs-number">J</div>
+          <div class="cs-title">Agente JOHN</div>
+          <div class="cs-desc">IA com contexto total da DBAESSE. Perguntas estratégicas, decisões de marca, copy e posicionamento — respondidos com identidade da marca.</div>
+          <span class="cs-tag">Disponível na Fase 3</span>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script>
+const USERS = { 'dbaesse': 'nova2024', 'admin': 'dbaesse2026' };
+let searchCount = 0;
+
+function doLogin() {
+  const u = document.getElementById('loginUser').value.trim();
+  const p = document.getElementById('loginPass').value.trim();
+  const err = document.getElementById('loginError');
+  if (USERS[u] && USERS[u] === p) {
+    document.getElementById('loginScreen').style.display = 'none';
+    document.getElementById('appShell').style.display = 'flex';
+    document.getElementById('userAvatar').textContent = u.substring(0,2).toUpperCase();
+    document.getElementById('userName').textContent = u.toUpperCase();
+    updateDate();
+  } else {
+    err.textContent = 'Usuário ou senha incorretos.';
+    setTimeout(() => err.textContent = '', 2500);
+  }
+}
+
+document.getElementById('loginPass').addEventListener('keydown', e => { if(e.key === 'Enter') doLogin(); });
+document.getElementById('loginUser').addEventListener('keydown', e => { if(e.key === 'Enter') doLogin(); });
+
+function doLogout() {
+  document.getElementById('loginScreen').style.display = 'flex';
+  document.getElementById('appShell').style.display = 'none';
+  document.getElementById('loginUser').value = '';
+  document.getElementById('loginPass').value = '';
+}
+
+function updateDate() {
+  const now = new Date();
+  document.getElementById('topbarDate').textContent = now.toLocaleDateString('pt-BR', {weekday:'long', day:'2-digit', month:'long'});
+  const h = now.getHours();
+  const greet = h < 12 ? 'Bom dia' : h < 18 ? 'Boa tarde' : 'Boa noite';
+  document.querySelector('.dash-welcome').innerHTML = `${greet}, <em>DBAESSE.</em>`;
+}
+
+const pageTitles = {
+  dashboard: 'Dashboard',
+  market: 'Market Researcher',
+  briefing: 'Briefing de Lançamento',
+  earnings: 'Earnings Reviewer',
+  model: 'Model Builder',
+  john: 'Agente JOHN'
+};
+
+function goTo(pageId, btn) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('page-' + pageId).classList.add('active');
+  if(btn) btn.classList.add('active');
+  document.getElementById('topbarTitle').textContent = pageTitles[pageId] || pageId;
+}
+
+const loadMsgs = [
+  'Conectando às fontes globais...',
+  'Analisando tendências internacionais...',
+  'Filtrando para o perfil DBAESSE...',
+  'Cruzando com o mercado brasileiro...',
+  'Preparando relatório de inteligência...'
+];
+
+async function runMarketSearch() {
+  const btn = document.getElementById('mr-btn');
+  const catEl = document.getElementById('mr-categoria');
+  const focoEl = document.getElementById('mr-foco');
+  const catLabel = catEl.options[catEl.selectedIndex].text;
+  const focoLabel = focoEl.options[focoEl.selectedIndex].text;
+  const catVal = catEl.value;
+  const focoVal = focoEl.value;
+
+  btn.disabled = true;
+  document.getElementById('mr-timestamp').textContent = '';
+
+  let mi = 0;
+  document.getElementById('mr-results').innerHTML = `
+    <div class="loading-state">
+      <div class="spinner"></div>
+      <div class="loading-msg" id="mr-load-msg">${loadMsgs[0]}</div>
+    </div>`;
+
+  const lInterval = setInterval(() => {
+    mi = (mi + 1) % loadMsgs.length;
+    const el = document.getElementById('mr-load-msg');
+    if(el) el.textContent = loadMsgs[mi];
+  }, 2000);
+
+  const prompt = `Você é o Market Researcher da DBAESSE, marca brasileira de calçados femininos premium acessível de Nova Serrana, MG. Referências da marca: Arezzo, Schutz, Zara, Massimo Dutti. Produtos: papetes, fisherman sandals, rasteiras, mocassim, salto bloco, plataformas, linha EVA.
+
+Pesquise e analise tendências reais para: ${catLabel} — foco: ${focoLabel}.
+
+Retorne APENAS JSON válido, sem markdown, sem texto fora do JSON:
+{
+  "resumo": "2 frases sobre o momento atual desse mercado",
+  "tendencias": [
+    {
+      "nome": "Nome da tendência",
+      "sinal": "alto" ou "medio" ou "monitorar",
+      "descricao": "O que é, de onde vem, por que está crescendo (2-3 frases)",
+      "origem": "Europa / EUA / Brasil / Global",
+      "tags": ["tag1","tag2","tag3"],
+      "relevancia_dbaesse": "Por que faz sentido para a DBAESSE lançar isso agora",
+      "img_query": "termo de busca em inglês para encontrar imagens dessa tendência de calçado — seja específico e visual, ex: 'woven leather sandal minimalist' ou 'fisherman sandal natural tan'"
+    }
+  ],
+  "oportunidade_lancamento": "Produto ou linha que a DBAESSE deveria considerar lançar — seja específico (3-4 frases)",
+  "timing": "Quando lançar — análise de timing para o mercado brasileiro",
+  "concorrentes": "O que Arezzo, Schutz ou marcas equivalentes estão fazendo nessa categoria agora"
+}`;
+
+  try {
+    const res = await fetch("https://api.anthropic.com/v1/messages", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        model: "claude-sonnet-4-20250514",
+        max_tokens: 1500,
+        tools: [{ type: "web_search_20250305", name: "web_search" }],
+        messages: [{ role: "user", content: prompt }]
+      })
+    });
+    const data = await res.json();
+    clearInterval(lInterval);
+
+    const tb = data.content && data.content.find(b => b.type === 'text');
+    if(!tb) throw new Error('sem resposta');
+
+    let raw = tb.text.trim().replace(/```json|```/g,'').trim();
+    const j = JSON.parse(raw);
+
+    searchCount++;
+    document.getElementById('searchCount').textContent = searchCount;
+
+    const now = new Date().toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
+    document.getElementById('mr-timestamp').textContent = now;
+
+    let html = '';
+
+    if(j.resumo) {
+      html += `<div class="summary-block">${j.resumo}</div>`;
+    }
+
+    if(j.tendencias && j.tendencias.length) {
+      html += `<div class="results-section-label">Tendências identificadas — ${catLabel}</div>`;
+      j.tendencias.forEach((t, idx) => {
+        const sc = t.sinal === 'alto' ? 'sig-alto' : t.sinal === 'medio' ? 'sig-medio' : 'sig-monitorar';
+        const sl = t.sinal === 'alto' ? 'Sinal alto' : t.sinal === 'medio' ? 'Sinal médio' : 'Monitorar';
+        const tags = (t.tags || []).map(tg => `<span class="tag">${tg}</span>`).join('');
+        const imgId = `trend-img-${idx}`;
+        const imgQuery = encodeURIComponent((t.img_query || t.nome + ' sandal fashion') + ' shoe fashion editorial');
+        const unsplashUrl = `https://source.unsplash.com/featured/320x220/?${imgQuery}`;
+        html += `<div class="trend-row" style="flex-direction:column;gap:0;padding:0;border-radius:2px;overflow:hidden;border:1px solid var(--stone);margin-bottom:12px">
+          <div style="position:relative;width:100%;height:200px;background:var(--cream-dark);overflow:hidden">
+            <img id="${imgId}" src="${unsplashUrl}" alt="${t.nome}" style="width:100%;height:100%;object-fit:cover;display:block" onerror="this.style.display='none';document.getElementById('${imgId}-fallback').style.display='flex'">
+            <div id="${imgId}-fallback" style="display:none;position:absolute;inset:0;align-items:center;justify-content:center;font-family:'Cormorant Garamond',serif;font-size:13px;color:var(--ink-light);font-style:italic">referência visual</div>
+            <div style="position:absolute;top:10px;left:10px">
+              <span style="font-size:10px;padding:3px 10px;border-radius:20px;background:rgba(255,255,255,0.92);color:${t.sinal==='alto'?'var(--success)':t.sinal==='medio'?'var(--warning)':'var(--ink-light)'};font-weight:500">${sl}</span>
+            </div>
+            <div style="position:absolute;bottom:0;left:0;right:0;padding:10px 14px;background:linear-gradient(transparent,rgba(26,23,20,0.7))">
+              <div style="font-family:'Cormorant Garamond',serif;font-size:18px;font-weight:300;color:#fff;letter-spacing:0.04em">${t.nome}</div>
+              <div style="font-size:10px;color:rgba(255,255,255,0.7);letter-spacing:0.1em;text-transform:uppercase">Origem: ${t.origem}</div>
+            </div>
+          </div>
+          <div style="padding:1rem 1.25rem">
+            <div class="trend-desc" style="margin-bottom:8px">${t.descricao}</div>
+            ${tags ? `<div class="trend-tags" style="margin-bottom:8px">${tags}</div>` : ''}
+            ${t.relevancia_dbaesse ? `<div class="trend-insight">DBAESSE — ${t.relevancia_dbaesse}</div>` : ''}
+            <div style="display:flex;gap:8px;align-items:center;margin-top:10px">
+              <button class="trend-cta" onclick="preencherBriefing('${t.nome.replace(/'/g,"\\'")}', '${catLabel}')">Gerar briefing desse produto</button>
+              <button class="trend-cta" onclick="buscarMaisImagens('${imgQuery}', '${t.nome.replace(/'/g,"\\'")}')">Ver mais referências</button>
+            </div>
+          </div>
+        </div>`;
+      });
+    }
+
+    if(j.oportunidade_lancamento) {
+      html += `<div class="opportunity-block">
+        <div class="opp-title">Oportunidade de lançamento</div>
+        <div class="opp-text">${j.oportunidade_lancamento}</div>
+        ${j.timing ? `<div class="opp-meta"><strong>Timing:</strong> ${j.timing}</div>` : ''}
+        ${j.concorrentes ? `<div class="opp-meta"><strong>Concorrentes:</strong> ${j.concorrentes}</div>` : ''}
+        <button class="btn-briefing" onclick="preencherBriefing('oportunidade de lançamento identificada', '${catLabel}')">Criar briefing completo</button>
+      </div>`;
+    }
+
+    document.getElementById('mr-results').innerHTML = html;
+  } catch(e) {
+    clearInterval(lInterval);
+    document.getElementById('mr-results').innerHTML = `<div class="error-block">Erro ao processar a pesquisa. Verifique sua conexão e tente novamente.</div>`;
+  }
+
+  btn.disabled = false;
+}
+
+function preencherBriefing(tendencia, categoria) {
+  goTo('briefing', document.querySelector('[onclick*=briefing]'));
+  document.getElementById('br-referencia').value = `Baseado na tendência: ${tendencia} — categoria: ${categoria}.`;
+}
+
+function buscarMaisImagens(query, nome) {
+  const modal = document.createElement('div');
+  modal.style.cssText = 'position:fixed;inset:0;background:rgba(26,23,20,0.7);z-index:999;display:flex;align-items:center;justify-content:center;padding:2rem';
+  const seeds = [10,20,30,42,55,70,88,99,120,145];
+  const imgs = seeds.map(s => `<img src="https://source.unsplash.com/featured/280x200/?${query}&sig=${s}" style="width:100%;height:160px;object-fit:cover;border-radius:2px;display:block" loading="lazy">`).join('');
+  modal.innerHTML = `
+    <div style="background:#fff;border-radius:2px;padding:1.5rem;max-width:680px;width:100%;max-height:80vh;overflow-y:auto">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem">
+        <div style="font-family:'Cormorant Garamond',serif;font-size:18px;font-weight:300;color:var(--ink)">Referências visuais — ${nome}</div>
+        <button onclick="this.closest('[style*=fixed]').remove()" style="border:none;background:none;font-size:20px;cursor:pointer;color:var(--ink-light);font-family:sans-serif">&times;</button>
+      </div>
+      <div style="font-size:11px;color:var(--ink-light);margin-bottom:1rem;letter-spacing:0.05em">Imagens de referência editorial para inspirar o desenvolvimento do produto DBAESSE</div>
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px">${imgs}</div>
+      <div style="margin-top:1rem;font-size:10px;color:var(--ink-light);text-align:center">Referências visuais via Unsplash · uso editorial interno</div>
+    </div>`;
+  document.body.appendChild(modal);
+  modal.addEventListener('click', e => { if(e.target === modal) modal.remove(); });
+}
+
+const brLoadMsgs = [
+  'Analisando a tendência...',
+  'Desenvolvendo posicionamento de marca...',
+  'Criando copy e estratégia de canal...',
+  'Finalizando briefing completo...'
+];
+
+async function runBriefing() {
+  const btn = document.getElementById('br-btn');
+  const cat = document.getElementById('br-categoria').value;
+  const linha = document.getElementById('br-linha').value;
+  const preco = document.getElementById('br-preco').value;
+  const canal = document.getElementById('br-canal').value;
+  const ref = document.getElementById('br-referencia').value;
+
+  btn.disabled = true;
+  let bi = 0;
+  document.getElementById('br-result').innerHTML = `
+    <div class="loading-state" style="min-height:200px">
+      <div class="spinner"></div>
+      <div class="loading-msg" id="br-load-msg">${brLoadMsgs[0]}</div>
+    </div>`;
+
+  const bInterval = setInterval(() => {
+    bi = (bi + 1) % brLoadMsgs.length;
+    const el = document.getElementById('br-load-msg');
+    if(el) el.textContent = brLoadMsgs[bi];
+  }, 2000);
+
+  const prompt = `Você é o diretor criativo e estrategista da DBAESSE, marca brasileira premium acessível de calçados femininos de Nova Serrana, MG. Posicionamento: moderno, elegante, sofisticado. Tom: fashion-forward, inspirador, leve. Referências: Arezzo, Schutz, Zara, Massimo Dutti.
+
+Crie um briefing completo de lançamento para:
+- Produto: ${cat}
+- Linha: ${linha}
+- Faixa de preço: ${preco}
+- Canal principal: ${canal}
+- Referência/inspiração: ${ref || 'Perfil premium acessível da DBAESSE'}
+
+Retorne APENAS JSON válido:
+{
+  "nome_produto": "Nome criativo do produto (1-3 palavras, elegante)",
+  "conceito": "Conceito central do produto — o que ele representa (2 frases)",
+  "posicionamento": "Como posicionar no mercado — diferencial e público (2-3 frases)",
+  "descricao_produto": "Descrição técnica e comercial (3-4 frases)",
+  "preco_sugerido": "Preço sugerido com justificativa",
+  "estrategia_canal": "Como vender em cada canal indicado — abordagem específica",
+  "copy_instagram": "Caption para Instagram — máximo 150 caracteres, sem hashtags, sem emoji, estilo Schutz/Arezzo",
+  "hashtags": ["hashtag1","hashtag2","hashtag3","hashtag4","hashtag5"],
+  "diferenciais": ["diferencial 1","diferencial 2","diferencial 3"],
+  "proximo_passo": "O que fazer agora para colocar esse produto em produção"
+}`;
+
+  try {
+    const res = await fetch("https://api.anthropic.com/v1/messages", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        model: "claude-sonnet-4-20250514",
+        max_tokens: 1200,
+        messages: [{ role: "user", content: prompt }]
+      })
+    });
+    const data = await res.json();
+    clearInterval(bInterval);
+
+    const tb = data.content && data.content.find(b => b.type === 'text');
+    if(!tb) throw new Error('sem resposta');
+
+    let raw = tb.text.trim().replace(/```json|```/g,'').trim();
+    const j = JSON.parse(raw);
+
+    const hts = (j.hashtags || []).map(h => `<span class="tag">#${h.replace('#','')}</span>`).join(' ');
+    const difs = (j.diferenciais || []).map(d => `<div style="display:flex;align-items:center;gap:8px;padding:4px 0"><span style="width:4px;height:4px;border-radius:50%;background:var(--gold);flex-shrink:0;display:inline-block"></span><span style="font-size:12px;color:var(--ink-mid)">${d}</span></div>`).join('');
+
+    document.getElementById('br-result').innerHTML = `
+      <div class="briefing-section" style="background:var(--cream)">
+        <div style="font-family:'Cormorant Garamond',serif;font-size:24px;font-weight:300;color:var(--ink)">${j.nome_produto || cat}</div>
+        <div style="font-size:12px;color:var(--ink-light);margin-top:4px">${linha} · ${preco} · ${canal}</div>
+      </div>
+      <div class="briefing-section">
+        <div class="briefing-section-title">Conceito</div>
+        <div class="briefing-section-content">${j.conceito}</div>
+      </div>
+      <div class="briefing-section">
+        <div class="briefing-section-title">Posicionamento</div>
+        <div class="briefing-section-content">${j.posicionamento}</div>
+      </div>
+      <div class="briefing-section">
+        <div class="briefing-section-title">Descrição do produto</div>
+        <div class="briefing-section-content">${j.descricao_produto}</div>
+      </div>
+      <div class="briefing-section">
+        <div class="briefing-section-title">Preço sugerido</div>
+        <div class="briefing-section-content">${j.preco_sugerido}</div>
+      </div>
+      <div class="briefing-section">
+        <div class="briefing-section-title">Estratégia de canal</div>
+        <div class="briefing-section-content">${j.estrategia_canal}</div>
+      </div>
+      <div class="briefing-section">
+        <div class="briefing-section-title">Copy para Instagram</div>
+        <div style="font-family:'Cormorant Garamond',serif;font-size:16px;font-style:italic;color:var(--ink);line-height:1.6;margin-bottom:10px">"${j.copy_instagram}"</div>
+        <div class="trend-tags">${hts}</div>
+      </div>
+      ${difs ? `<div class="briefing-section"><div class="briefing-section-title">Diferenciais</div>${difs}</div>` : ''}
+      <div class="briefing-section">
+        <div class="briefing-section-title">Próximo passo</div>
+        <div class="briefing-section-content">${j.proximo_passo}</div>
+      </div>`;
+  } catch(e) {
+    clearInterval(bInterval);
+    document.getElementById('br-result').innerHTML = `<div class="error-block" style="margin:1.5rem">Erro ao gerar briefing. Tente novamente.</div>`;
+  }
+
+  btn.disabled = false;
+}
+
+updateDate();
+setInterval(updateDate, 60000);
+</script>
+</body>
+</html>
